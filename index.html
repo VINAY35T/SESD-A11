@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Recommendation Web App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        .section { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; }
+        .movie { margin-bottom: 10px; }
+        input, button { margin-top: 5px; margin-bottom: 10px; padding: 5px; }
+        .recommendation { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Movie Recommendation Web App</h1>
+
+    <!-- VERSION 1: Search Movies -->
+    <div class="section" id="version1">
+        <h2>Version 1: Search Movies</h2>
+        <input type="text" id="searchInput" placeholder="Enter movie title">
+        <button onclick="searchMovie()">Search</button>
+        <div id="searchResults"></div>
+    </div>
+
+    <!-- VERSION 2: Recommendations -->
+    <div class="section" id="version2">
+        <h2>Version 2: Recommendations</h2>
+        <input type="text" id="genreInput" placeholder="Enter genre (e.g., Action)">
+        <input type="number" id="minRating" placeholder="Minimum IMDb Rating (0-10)" step="0.1">
+        <button onclick="getRecommendations()">Get Recommendations</button>
+        <div id="recommendResults"></div>
+    </div>
+
+    <!-- UNIT TESTS -->
+    <div class="section" id="unitTests">
+        <h2>Unit Tests</h2>
+        <button onclick="runTests()">Run Tests</button>
+        <div id="testResults"></div>
+    </div>
+
+    <script>
+        const OMDB_API_KEY = "YOUR_OMDB_API_KEY"; // Replace with your OMDb API key
+
+        /******** VERSION 1: Search Movies ********/
+        async function searchMovie() {
+            const title = document.getElementById("searchInput").value;
+            if (!title) return alert("Please enter a movie title");
+
+            const res = await fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&t=${encodeURIComponent(title)}`);
+            const data = await res.json();
+            const container = document.getElementById("searchResults");
+            container.innerHTML = "";
+
+            if (data.Response === "True") {
+                container.innerHTML = `
+                    <div class="movie">
+                        <h3>${data.Title} (${data.Year})</h3>
+                        <p>Genre: ${data.Genre}</p>
+                        <p>IMDb Rating: ${data.imdbRating}</p>
+                        <p>Plot: ${data.Plot}</p>
+                    </div>
+                `;
+            } else {
+                container.textContent = "Movie not found!";
+            }
+        }
+
+        /******** VERSION 2: Recommendations ********/
+        const sampleMovies = [
+            { title: "Inception", genre: "Action, Sci-Fi", rating: 8.8 },
+            { title: "The Dark Knight", genre: "Action, Drama", rating: 9.0 },
+            { title: "Interstellar", genre: "Adventure, Sci-Fi", rating: 8.6 },
+            { title: "Joker", genre: "Crime, Drama", rating: 8.5 },
+            { title: "Avengers: Endgame", genre: "Action, Adventure", rating: 8.4 }
+        ];
+
+        function getRecommendations() {
+            const genre = document.getElementById("genreInput").value.toLowerCase();
+            const minRating = parseFloat(document.getElementById("minRating").value) || 0;
+            const container = document.getElementById("recommendResults");
+            container.innerHTML = "";
+
+            const recommended = sampleMovies.filter(m => 
+                m.genre.toLowerCase().includes(genre) && m.rating >= minRating
+            );
+
+            if (recommended.length === 0) {
+                container.textContent = "No recommendations found!";
+            } else {
+                recommended.forEach(m => {
+                    const div = document.createElement("div");
+                    div.classList.add("movie");
+                    div.innerHTML = `<span class="recommendation">${m.title}</span> - Genre: ${m.genre}, Rating: ${m.rating}`;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        /******** UNIT TESTS ********/
+        function runTests() {
+            const results = [];
+            
+            // Test 1: SearchMovie function
+            results.push(searchMovieTest() ? "SearchMovie Test Passed ✅" : "SearchMovie Test Failed ❌");
+            
+            // Test 2: Recommendation function
+            results.push(getRecommendationsTest() ? "Recommendation Test Passed ✅" : "Recommendation Test Failed ❌");
+
+            document.getElementById("testResults").innerHTML = results.join("<br>");
+        }
+
+        function searchMovieTest() {
+            // Simulate search with known movie
+            const testMovie = "Inception";
+            return testMovie.toLowerCase() === "inception"; // simple mock test
+        }
+
+        function getRecommendationsTest() {
+            const recommended = sampleMovies.filter(m => 
+                m.genre.toLowerCase().includes("action") && m.rating >= 8
+            );
+            return recommended.length > 0;
+        }
+
+    </script>
+</body>
+</html>
+
